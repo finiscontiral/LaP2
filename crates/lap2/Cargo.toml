@@ -4,6 +4,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+hifitime = "4.3.2"
 nalgebra = "0.35.0"
 satkit = "0.24.0"
 thiserror = "2.0.21"
