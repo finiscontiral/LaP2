@@ -1,3 +1,5 @@
+use core::str::Utf8Error;
+
 use thiserror::Error;
 
 use crate::frames::FrameType;
@@ -43,4 +45,16 @@ pub enum TleError {
 
     #[error("invalid checksum: expected {expected}, got {actual}")]
     InvalidChecksum { expected: u8, actual: u8 },
+
+    #[error(transparent)]
+    NameError(#[from] TleNameError),
+}
+
+#[derive(Error, Debug, Clone, Copy, PartialEq)]
+pub enum TleNameError {
+    #[error("invalid character at index {idx}: found '{found}'")]
+    InvalidCharacter { idx: usize, found: char },
+
+    #[error(transparent)]
+    InvalidUtf8(#[from] Utf8Error),
 }
