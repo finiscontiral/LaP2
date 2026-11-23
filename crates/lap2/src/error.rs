@@ -46,6 +46,9 @@ pub enum TleError {
     #[error("invalid checksum: expected {expected}, got {actual}")]
     InvalidChecksum { expected: u8, actual: u8 },
 
+    #[error("invalid satellite catalog number format (expected 5 digits or Alpha-5 format)")]
+    InvalidCatalogNumber,
+
     #[error(transparent)]
     NameError(#[from] TleNameError),
 }
