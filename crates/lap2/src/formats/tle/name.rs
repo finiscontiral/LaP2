@@ -1,4 +1,5 @@
-use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
+use ref_cast::{RefCastCustom, ref_cast_custom};
+use zerocopy::{Immutable, IntoBytes, KnownLayout, Unaligned};
 
 use crate::{
     Error,
@@ -6,19 +7,22 @@ use crate::{
 };
 
 #[derive(
-    Debug, Clone, Copy, PartialEq, Eq, FromBytes, IntoBytes, Immutable, KnownLayout, Unaligned,
+    Debug, Clone, Copy, PartialEq, Eq, IntoBytes, Immutable, KnownLayout, Unaligned, RefCastCustom,
 )]
 #[repr(transparent)]
-pub struct SatelliteName([u8; 24]);
+pub struct SatelliteName([u8; Self::LEN]);
 
 impl SatelliteName {
     /// Expected length of the TLE line in bytes.
     pub const LEN: usize = 24;
 
+    #[ref_cast_custom]
+    fn from_bytes_unchecked(bytes: &[u8; Self::LEN]) -> &Self;
+
     pub fn parse(source: &[u8]) -> Result<&Self, Error> {
-        let name = SatelliteName::ref_from_bytes(source).map_err(|_| TleError::InvalidLength)?;
-        Self::validate(&name.0)?;
-        Ok(name)
+        let name: &[u8; Self::LEN] = source.try_into().map_err(|_| TleError::InvalidLength)?;
+        Self::validate(name)?;
+        Ok(Self::from_bytes_unchecked(name))
     }
 
     pub(crate) fn validate(line: &[u8; Self::LEN]) -> Result<(), TleError> {

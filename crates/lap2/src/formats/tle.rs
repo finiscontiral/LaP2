@@ -268,9 +268,7 @@ pub struct Tle {
     pub line2: TleLine2,
 }
 
-#[derive(
-    Debug, Clone, Copy, PartialEq, Eq, FromBytes, IntoBytes, Immutable, KnownLayout, Unaligned,
-)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, IntoBytes, Immutable, KnownLayout, Unaligned)]
 #[repr(C)]
 pub struct NameTle {
     pub name: SatelliteName,
