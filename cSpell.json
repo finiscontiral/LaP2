@@ -2,7 +2,10 @@
     "version": "0.2",
     "language": "en",
     "words": [
+        "BSTAR",
+        "GCEF",
         "hifitime",
+        "ITRF",
         "nalgebra",
         "satkit",
         "thiserror",
