@@ -26,19 +26,12 @@ impl SatelliteName {
     }
 
     pub(crate) fn validate(line: &[u8; Self::LEN]) -> Result<(), TleError> {
-        if line
-            .iter()
-            .fold(true, |acc, &b| acc & (b.wrapping_sub(0x20) < 0x5f))
-        {
+        if line.iter().fold(true, |acc, &b| acc & is_name_byte(b)) {
             return Ok(());
         }
 
         let active = Self::active_bytes(line);
-        if let Some((idx, &found)) = active
-            .iter()
-            .enumerate()
-            .find(|(_, b)| b.wrapping_sub(0x20) >= 0x5F)
-        {
+        if let Some((idx, &found)) = active.iter().enumerate().find(|(_, b)| !is_name_byte(**b)) {
             return Err(if found >= 0x80 {
                 TleNameError::NotAscii { idx, found }
             } else {
@@ -62,6 +55,10 @@ impl SatelliteName {
             .map_or(0, |pos| pos + 1);
         &line[..end]
     }
+}
+
+const fn is_name_byte(b: u8) -> bool {
+    matches!(b, 0x20..=0x7E)
 }
 
 impl core::fmt::Display for SatelliteName {
