@@ -1,5 +1,3 @@
-use core::str::Utf8Error;
-
 use thiserror::Error;
 
 use crate::frames::FrameType;
@@ -58,6 +56,9 @@ pub enum TleNameError {
     #[error("invalid character at index {idx}: found '{found}'")]
     InvalidCharacter { idx: usize, found: char },
 
-    #[error(transparent)]
-    InvalidUtf8(#[from] Utf8Error),
+    #[error("control character at index {idx}: 0x{found:02X}")]
+    FoundControlCharacter { idx: usize, found: u8 },
+
+    #[error("non-ASCII byte at index {idx}: 0x{found:02X} (multi-byte UTF-8 is not allowed)")]
+    NotAscii { idx: usize, found: u8 },
 }

@@ -22,11 +22,25 @@ impl SatelliteName {
     }
 
     pub(crate) fn validate(line: &[u8; Self::LEN]) -> Result<(), TleError> {
-        let active = Self::active_bytes(line);
-        let s = core::str::from_utf8(active).map_err(TleNameError::from)?;
+        if line
+            .iter()
+            .fold(true, |acc, &b| acc & (b.wrapping_sub(0x20) < 0x5f))
+        {
+            return Ok(());
+        }
 
-        if let Some((idx, found)) = s.char_indices().find(|(_, c)| c.is_control()) {
-            return Err(TleNameError::InvalidCharacter { idx, found }.into());
+        let active = Self::active_bytes(line);
+        if let Some((idx, &found)) = active
+            .iter()
+            .enumerate()
+            .find(|(_, b)| b.wrapping_sub(0x20) >= 0x5F)
+        {
+            return Err(if found >= 0x80 {
+                TleNameError::NotAscii { idx, found }
+            } else {
+                TleNameError::FoundControlCharacter { idx, found }
+            }
+            .into());
         }
 
         Ok(())
