@@ -50,8 +50,9 @@ impl SatelliteName {
         Ok(())
     }
 
-    fn trimmed_str(&self) -> Result<&str, core::str::Utf8Error> {
+    pub fn as_str(&self) -> &str {
         core::str::from_utf8(Self::active_bytes(&self.0))
+            .expect("SatelliteName invariant: validated printable ASCII")
     }
 
     fn active_bytes(line: &[u8]) -> &[u8] {
@@ -65,7 +66,6 @@ impl SatelliteName {
 
 impl core::fmt::Display for SatelliteName {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-        let s = self.trimmed_str().map_err(|_| core::fmt::Error)?;
-        f.write_str(s)
+        f.pad(self.as_str())
     }
 }
