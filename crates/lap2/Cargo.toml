@@ -7,6 +7,7 @@ license = "MIT OR Apache-2.0"
 [dependencies]
 hifitime = "4.3.2"
 nalgebra = "0.35.0"
+ref-cast = "1.0.27"
 satkit = "0.24.0"
 thiserror = "2.0.21"
 uom = "0.38.0"
