@@ -6,9 +6,7 @@ use crate::{
     error::{TleError, TleNameError},
 };
 
-#[derive(
-    Clone, Copy, PartialEq, Eq, IntoBytes, Immutable, KnownLayout, Unaligned, RefCastCustom,
-)]
+#[derive(Clone, Copy, IntoBytes, Immutable, KnownLayout, Unaligned, RefCastCustom)]
 #[repr(transparent)]
 pub struct SatelliteName([u8; Self::LEN]);
 
@@ -44,8 +42,16 @@ impl SatelliteName {
     }
 
     pub fn as_str(&self) -> &str {
-        core::str::from_utf8(Self::active_bytes(&self.0))
+        core::str::from_utf8(self.trimmed_bytes())
             .expect("SatelliteName invariant: validated printable ASCII")
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.trimmed_bytes().is_empty()
+    }
+
+    fn trimmed_bytes(&self) -> &[u8] {
+        Self::active_bytes(&self.0)
     }
 
     fn active_bytes(line: &[u8]) -> &[u8] {
@@ -72,6 +78,56 @@ impl core::fmt::Debug for SatelliteName {
         f.debug_tuple("SatelliteName")
             .field(&self.as_str())
             .finish()
+    }
+}
+
+impl PartialEq for SatelliteName {
+    fn eq(&self, other: &Self) -> bool {
+        self.trimmed_bytes() == other.trimmed_bytes()
+    }
+}
+
+impl Eq for SatelliteName {}
+
+impl core::hash::Hash for SatelliteName {
+    fn hash<H: core::hash::Hasher>(&self, state: &mut H) {
+        self.as_str().hash(state);
+    }
+}
+
+impl PartialOrd for SatelliteName {
+    fn partial_cmp(&self, other: &Self) -> Option<core::cmp::Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Ord for SatelliteName {
+    fn cmp(&self, other: &Self) -> core::cmp::Ordering {
+        self.trimmed_bytes().cmp(other.trimmed_bytes())
+    }
+}
+
+impl PartialEq<str> for SatelliteName {
+    fn eq(&self, other: &str) -> bool {
+        self.trimmed_bytes() == other.as_bytes()
+    }
+}
+
+impl PartialEq<&str> for SatelliteName {
+    fn eq(&self, other: &&str) -> bool {
+        *self == **other
+    }
+}
+
+impl PartialEq<SatelliteName> for str {
+    fn eq(&self, other: &SatelliteName) -> bool {
+        other == self
+    }
+}
+
+impl PartialEq<SatelliteName> for &str {
+    fn eq(&self, other: &SatelliteName) -> bool {
+        other == *self
     }
 }
 
