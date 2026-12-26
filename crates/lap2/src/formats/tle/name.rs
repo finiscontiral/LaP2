@@ -7,7 +7,7 @@ use crate::{
 };
 
 #[derive(
-    Debug, Clone, Copy, PartialEq, Eq, IntoBytes, Immutable, KnownLayout, Unaligned, RefCastCustom,
+    Clone, Copy, PartialEq, Eq, IntoBytes, Immutable, KnownLayout, Unaligned, RefCastCustom,
 )]
 #[repr(transparent)]
 pub struct SatelliteName([u8; Self::LEN]);
@@ -64,5 +64,13 @@ const fn is_name_byte(b: u8) -> bool {
 impl core::fmt::Display for SatelliteName {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         f.pad(self.as_str())
+    }
+}
+
+impl core::fmt::Debug for SatelliteName {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.debug_tuple("SatelliteName")
+            .field(&self.as_str())
+            .finish()
     }
 }
