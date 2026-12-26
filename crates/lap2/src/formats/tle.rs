@@ -315,7 +315,7 @@ mod tests {
     /// Test TLE sample.
     /// Source [SPACE-TRACK.ORG](https://www.space-track.org/documentation#/tle)
     /// TLE data listed in the Basic Info section.
-    const SAMPLE_TLE_NAME: &str = "ISS (ZARYA)";
+    pub(super) const SAMPLE_TLE_NAME: &str = "ISS (ZARYA)";
     const SAMPLE_TLE_LINE1: &[u8; 69] =
         b"1 25544U 98067A   04236.56031392  .00020137  00000-0  16538-3 0  9993";
     const SAMPLE_TLE_LINE2: &[u8; 69] =

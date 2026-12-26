@@ -74,3 +74,17 @@ impl core::fmt::Debug for SatelliteName {
             .finish()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::formats::tle::tests::SAMPLE_TLE_NAME;
+
+    #[test]
+    fn test_debug() {
+        let mut source = [b' '; SatelliteName::LEN];
+        source[..SAMPLE_TLE_NAME.len()].copy_from_slice(SAMPLE_TLE_NAME.as_bytes());
+        let name = SatelliteName::parse(&source).expect("Failed to parse SatelliteName");
+        assert_eq!(format!("{name:?}"), "SatelliteName(\"ISS (ZARYA)\")");
+    }
+}
